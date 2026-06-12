@@ -1,151 +1,66 @@
 // DIGITAL WALLET PAYMENT SYSTEM
 
 import java.util.*;
-
-class User {
-
-    private String name;
-    private int id;
-
-    public User(String name, int id) {
-        this.name = name;
-        this.id = id;
+class Wallet {
+    private double balance;
+    private static double cashbackRate = 0.02;
+    public Wallet() {
+        balance = 0;
     }
-
-    public String getName() {
-        return name;
+    public double getBalance() {
+        return balance;
     }
-
-    public int getId() {
-        return id;
-    }
-
-    public void show() {
-        System.out.println("Name : " + name);
-        System.out.println("ID   : " + id);
-    }
-}
-class Wall extends User {
-    private double bal;
-    static double cash = 0.02;
-
-    public Wall(String name, int id) {
-        super(name, id);
-        bal = 0;
-    }
-    public double getBal() {
-        return bal;
-    }
-    public void dep(double amt) {
-
-        if (amt > 0) {
-            bal += amt;
-            System.out.println("Deposit Done : " + amt);
+    public void deposit(double amount) {
+        if (amount > 0) {
+            balance += amount;
+            System.out.println("Deposited: " + amount);
         } else {
-            System.out.println("Invalid Amount");
+            System.out.println("Invalid deposit amount.");
         }
     }
-    public void with(double amt) {
+    public void transferTo(Wallet receiver, double amount) {
         try {
-            if (amt <= 0) {
-                throw new IllegalArgumentException("Invalid Amount");
+            if (amount <= 0) {
+                throw new IllegalArgumentException("Invalid transfer amount.");
             }
-            if (bal < amt) {
-                throw new Exception("Low Balance");
+            if (balance < amount) {
+                throw new Exception("Insufficient balance.");
             }
-            bal -= amt;
-            System.out.println("Withdraw Done : " + amt);
+            balance -= amount;
+            receiver.balance += amount;
+            double cashback = amount * cashbackRate;
+            balance += cashback;
+            System.out.println("Transaction Successful!");
+            System.out.println("Cashback Received: " + cashback);
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Transaction Failed: " + e.getMessage());
         } catch (Exception e) {
-            System.out.println("Error : " + e.getMessage());
+            System.out.println("Transaction Failed: " + e.getMessage());
         }
     }
-    public void send(Wall r, double amt) {
-        try {
-
-            if (amt <= 0) {
-                throw new IllegalArgumentException("Invalid Amount");
-            }
-
-            if (bal < amt) {
-                throw new Exception("Low Balance");
-            }
-
-            bal -= amt;
-
-            r.bal += amt;
-
-            double cb = amt * cash;
-
-            bal += cb;
-
-            System.out.println("Transfer Success");
-            System.out.println("Cashback : " + cb);
-
-        } catch (Exception e) {
-
-            System.out.println("Error : " + e.getMessage());
+    public static void setCashbackRate(double rate) {
+        if (rate >= 0) {
+            cashbackRate = rate;
         }
     }
-
-    @Override
-    public void show() {
-
-        super.show();
-
-        System.out.println("Balance : " + bal);
+    public static double getCashbackRate() {
+        return cashbackRate;
     }
 }
-public class project {
-    public static void main(String args[]) {
-        Scanner sc = new Scanner(System.in);
-        Wall[] u = new Wall[2];
-        u[0] = new Wall("Aman", 101);
-        u[1] = new Wall("Rahul", 102);
-        int ch;
-        do {
-            System.out.println("\n1 Deposit");
-            System.out.println("2 Withdraw");
-            System.out.println("3 Transfer");
-            System.out.println("4 Show");
-            System.out.println("5 Exit");
-            System.out.print("Enter Choice : ");
-            ch = sc.nextInt();
-            switch (ch) {
-                case 1:
-                    System.out.print("User (0/1) : ");
-                    int d = sc.nextInt();
-                    System.out.print("Amount : ");
-                    double da = sc.nextDouble();
-                    u[d].dep(da);
-                    break;
-                case 2:
-                    System.out.print("User (0/1) : ");
-                    int w = sc.nextInt();
-                    System.out.print("Amount : ");
-                    double wa = sc.nextDouble();
-                    u[w].with(wa);
-                    break;
-                case 3:
-                    System.out.print("Sender (0/1) : ");
-                    int s = sc.nextInt();
-                    System.out.print("Receiver (0/1) : ");
-                    int r = sc.nextInt();
-                    System.out.print("Amount : ");
-                    double ta = sc.nextDouble();
-                    u[s].send(u[r], ta);
-                    break;
-                case 4:
-                    for (int i = 0; i < u.length; i++) {
-                        System.out.println("\nUser " + i);
-                        u[i].show();
-                    }
-                    break;
-                case 5:
-                    System.out.println("Exit");
-                    break;
-                default:
-                    System.out.println("Wrong Choice");
-            }
-        } while (ch != 5);
+public class DigitalWalletSystem {
+    public static void main(String[] args) {
+        Wallet w1 = new Wallet();
+        Wallet w2 = new Wallet();
+        w1.deposit(1000);
+        System.out.println("\nInitial Balance (W1): " + w1.getBalance());
+        System.out.println("Initial Balance (W2): " + w2.getBalance());
+        System.out.println("\nTransferring 300...");
+        w1.transferTo(w2, 300);
+        System.out.println("\nFinal Balance (W1): " + w1.getBalance());
+        System.out.println("Final Balance (W2): " + w2.getBalance());
+        System.out.println("\nAttempting Invalid Transfer...");
+        w1.transferTo(w2, 2000);
     }
+}
 }
